@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>English A2 — Тренажёр (500 вопросов)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --subtle: #eef2f7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --subtle: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="neon"] {
+      --bg: #070412;
+      --surface: #120926;
+      --subtle: #1e113d;
+      --text: #f0fdfa;
+      --muted: #a78bfa;
+      --border: #3b1d70;
+      --primary: #06b6d4;
+      --primary-hover: #22d3ee;
+      --primary-soft: rgba(6, 182, 212, 0.18);
+      --shadow: 0 0 24px rgba(139, 92, 246, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+      transition: background 0.25s, color 0.25s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (min-width: 900px) { body { padding-bottom: 24px; } }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 14px; height: 62px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      color: #fff; font-weight: 900; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .nav-desktop {
+      display: none; gap: 4px; background: var(--subtle); padding: 4px; border-radius: 14px;
+    }
+    @media (min-width: 900px) { .nav-desktop { display: flex; } }
+    .nav-btn {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      color: var(--muted); transition: all 0.2s;
+    }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      height: 34px; padding: 0 10px; border-radius: 10px; background: var(--subtle);
+      font-size: 12px; font-weight: 800; display: inline-flex; align-items: center;
+      justify-content: center; gap: 4px; transition: transform 0.1s;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+
+    /* Main */
+    .main { width: 100%; max-width: 980px; margin: 0 auto; padding: 18px 14px; flex: 1; }
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #06b6d4);
+      color: #fff; border: none; padding: 22px;
+    }
+    .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+    .hero p { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; min-width: 280px; }
+    .hero-stat { background: rgba(255,255,255,0.16); border-radius: 14px; padding: 10px 8px; text-align: center; }
+    .hero-stat .lbl { font-size: 10px; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .hero-stat .val { font-size: 17px; font-weight: 900; margin-top: 2px; }
+
+    .section-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px;
+    }
+
+    /* Modes */
+    .modes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 700px) { .modes-grid { grid-template-columns: repeat(4, 1fr); } }
+    .mode-card {
+      background: var(--surface); border: 2px solid var(--border); border-radius: 16px;
+      padding: 14px; text-align: left; transition: all 0.18s;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .mode-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .mode-head { display: flex; justify-content: space-between; align-items: center; }
+    .mode-icon { font-size: 24px; }
+    .mode-tag {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--subtle); color: var(--muted);
+    }
+    .mode-name { font-size: 14px; font-weight: 800; }
+    .mode-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 13px; border-radius: 12px;
+      background: var(--subtle); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .toggles-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; font-size: 12px; font-weight: 600; align-items: center; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%; padding: 14px 20px; border-radius: 14px; background: var(--primary);
+      color: #fff; font-size: 15px; font-weight: 800; transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary { padding: 10px 16px; border-radius: 12px; background: var(--subtle); font-size: 13px; font-weight: 700; }
+    .btn-danger { padding: 10px 16px; border-radius: 12px; background: var(--err-soft); color: var(--err); font-size: 13px; font-weight: 700; }
+
+    /* Quiz */
+    .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .progress-track { width: 100%; height: 8px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #10b981); transition: width 0.3s ease; }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: var(--primary-soft); color: var(--primary);
+    }
+    .badge-srs { background: var(--warn-soft); color: var(--warn); }
+    .q-text { font-size: 20px; font-weight: 800; line-height: 1.4; margin-bottom: 18px; }
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+    .opt-btn {
+      display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--subtle); text-align: left;
+      font-size: 14px; font-weight: 700; transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .opt-key {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: var(--muted); flex-shrink: 0;
+    }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .opt-btn.wrong { border-color: var(--err); background: var(--err-soft); color: var(--err); }
+    .opt-btn.selected-exam { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.dimmed { opacity: 0.35; }
+    .opt-btn.struck { opacity: 0.2; text-decoration: line-through; pointer-events: none; }
+
+    .exp-box {
+      padding: 14px; border-radius: 14px; border-left: 4px solid var(--ok);
+      background: var(--ok-soft); margin-bottom: 14px; font-size: 13px;
+    }
+    .exp-box.is-err { border-left-color: var(--err); background: var(--err-soft); }
+    .exp-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 4px; gap: 8px; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .kbd-hint { font-size: 11px; color: var(--muted); display: none; }
+    @media (min-width: 720px) { .kbd-hint { display: inline; } }
+
+    /* Results */
+    .result-box { text-align: center; padding: 26px 18px; }
+    .result-emoji { font-size: 52px; margin-bottom: 8px; }
+    .grade-pill {
+      display: inline-block; margin: 10px 0; padding: 8px 18px; border-radius: 14px;
+      background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 900;
+    }
+    .res-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 420px; margin: 16px auto; }
+    .res-metric { padding: 12px; border-radius: 14px; background: var(--subtle); }
+    .res-metric .n { font-size: 22px; font-weight: 900; }
+    .res-metric .l { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* Map 500 */
+    .map-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+      max-height: 270px; overflow-y: auto; padding: 4px 2px;
+    }
+    @media (min-width: 640px) { .map-grid { grid-template-columns: repeat(15, 1fr); } }
+    @media (min-width: 900px) { .map-grid { grid-template-columns: repeat(20, 1fr); } }
+    .map-cell {
+      height: 28px; border-radius: 7px; background: var(--subtle); color: var(--muted);
+      font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: 2px solid transparent; transition: transform 0.12s;
+    }
+    .map-cell:hover { transform: scale(1.12); }
+    .map-cell.ok { background: var(--ok); color: #fff; }
+    .map-cell.err { background: var(--err); color: #fff; }
+    .map-cell.fav { border-color: var(--warn); }
+
+    .bank-list { display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
+    .bank-item {
+      padding: 12px; border-radius: 14px; background: var(--subtle);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-size: 13px;
+    }
+
+    /* 3D Flashcards */
+    .fc-wrap { perspective: 1000px; height: 320px; cursor: pointer; user-select: none; margin: 12px 0; }
+    .fc-inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fc-inner.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: var(--surface); border: 2px solid var(--border); border-radius: 22px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow);
+    }
+    .fc-back { transform: rotateY(180deg); border-color: var(--primary); }
+    .fc-center { text-align: center; margin: auto 0; }
+    .fc-q { font-size: 20px; font-weight: 800; }
+    .fc-ans { font-size: 26px; font-weight: 900; color: var(--ok); margin-bottom: 10px; }
+    .fc-exp { font-size: 13px; color: var(--muted); max-width: 540px; margin: 0 auto; }
+    .fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Accordion Theory */
+    .acc-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .acc-head {
+      width: 100%; padding: 15px 18px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 14px; font-weight: 800; text-align: left;
+    }
+    .acc-body {
+      display: none; padding: 0 18px 16px; font-size: 13px; line-height: 1.6;
+      border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .acc-item.open .acc-body { display: block; }
+    .acc-item.open .acc-arrow { transform: rotate(180deg); }
+    .acc-arrow { transition: transform 0.2s; font-size: 12px; color: var(--muted); }
+    .verbs-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; margin-top: 10px;
+    }
+    @media (min-width: 600px) { .verbs-grid { grid-template-columns: repeat(4, 1fr); } }
+    .verbs-grid span { background: var(--subtle); padding: 4px 8px; border-radius: 8px; }
+
+    /* Bottom Mobile Nav */
+    .nav-mobile {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr); padding: 5px 4px;
+    }
+    @media (min-width: 900px) { .nav-mobile { display: none; } }
+    .nav-mob-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 5px 2px; border-radius: 10px; font-size: 10px; font-weight: 700;
+      color: var(--muted); gap: 2px;
+    }
+    .nav-mob-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+    /* Toast & Modal */
+    .toast-box { position: fixed; top: 72px; right: 14px; z-index: 60; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { padding: 10px 14px; border-radius: 12px; background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.2); animation: fadeIn 0.2s ease; }
+    .toast.ok { background: #059669; }
+    .toast.err { background: #dc2626; }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; max-width: 360px; width: 100%; padding: 20px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <div class="brand-logo">A2</div>
+        <div>
+          <div class="brand-title">English A2 <span style="color:var(--primary)">500</span></div>
+          <div class="brand-sub" id="hdrSub">Решено: 0 / 500</div>
+        </div>
+      </div>
+
+      <nav class="nav-desktop">
+        <button class="nav-btn" data-nav="home" onclick="switchTab('home')">🏠 Главная</button>
+        <button class="nav-btn" data-nav="quiz" onclick="switchTab('quiz')">🎯 Тренажёр</button>
+        <button class="nav-btn" data-nav="map" onclick="switchTab('map')">🗺️ Карта 500</button>
+        <button class="nav-btn" data-nav="cards" onclick="switchTab('cards')">🗂️ Карточки</button>
+        <button class="nav-btn" data-nav="theory" onclick="switchTab('theory')">📚 Теория</button>
+        <button class="nav-btn" data-nav="stats" onclick="switchTab('stats')">📊 Статистика</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="pill-btn" id="btnSound" onclick="toggleSound()" title="Звуки интерфейса">🔊</button>
+        <button class="pill-btn" id="btnAccent" onclick="toggleAccent()" title="Акцент озвучки (US/GB)">US</button>
+        <button class="pill-btn" id="btnRate" onclick="cycleRate()" title="Скорость речи">1.0x</button>
+        <button class="pill-btn" id="btnTheme" onclick="cycleTheme()" title="Тема: Светлая / Тёмная / Неон">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- 1. ГЛАВНАЯ -->
+    <section id="view-home" class="view">
+      <div class="card hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-badge">Полный сборник • 500 вопросов A2</div>
+            <h1>English A2 — Тренажёр</h1>
+            <p>Мгновенный разбор правил на русском, симулятор экзамена с оценкой A–F и умное повторение ошибок.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="lbl">Верно</div><div class="val" id="heroSolved">0/500</div></div>
+            <div class="hero-stat"><div class="lbl">Ошибки</div><div class="val" id="heroMistakes">0</div></div>
+            <div class="hero-stat"><div class="lbl">Точность</div><div class="val" id="heroAcc">0%</div></div>
+            <div class="hero-stat"><div class="lbl">Избр. ★</div><div class="val" id="heroFavs">0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">1. Выберите режим</div>
+      <div class="modes-grid">
+        <button class="mode-card" data-mode="practice" onclick="selectMode('practice')">
+          <div class="mode-head"><span class="mode-icon">🎯</span><span class="mode-tag">Разбор</span></div>
+          <div class="mode-name">Тренировка</div>
+          <div class="mode-desc">Подсветка ответа, правило на русском, 50/50 и озвучка.</div>
+        </button>
+
+        <button class="mode-card" data-mode="exam" onclick="selectMode('exam')">
+          <div class="mode-head"><span class="mode-icon">🎓</span><span class="mode-tag">A–F</span></div>
+          <div class="mode-name">Экзамен</div>
+          <div class="mode-desc">Таймер, скрытые ответы, итоговая оценка и разбор ошибок.</div>
+        </button>
+
+        <button class="mode-card" data-mode="mistakes" onclick="selectMode('mistakes')">
+          <div class="mode-head"><span class="mode-icon">🛠️</span><span class="mode-tag" id="tagMistakes">0 шт.</span></div>
+          <div class="mode-name">Ошибки (SRS)</div>
+          <div class="mode-desc">Чтобы убрать ошибку, ответьте верно 2 раза подряд (0/2 → 2/2).</div>
+        </button>
+
+        <button class="mode-card" data-mode="favorites" onclick="selectMode('favorites')">
+          <div class="mode-head"><span class="mode-icon">★</span><span class="mode-tag" id="tagFavs">0 шт.</span></div>
+          <div class="mode-name">Избранное</div>
+          <div class="mode-desc">Повторение вопросов, отмеченных звёздочкой ★.</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">2. Фильтры и параметры запуска</div>
+
+        <!-- Фильтры Тренировки -->
+        <div id="practiceOpts">
+          <div class="form-grid form-grid-3">
+            <div class="field">
+              <label>Диапазон вопросов</label>
+              <select id="homeRange" class="select" onchange="toggleCustomRange()">
+                <option value="all">Все вопросы (1–500)</option>
+                <option value="unanswered">Только нерешённые</option>
+                <option value="1-100">Блок 1: 1–100</option>
+                <option value="101-200">Блок 2: 101–200</option>
+                <option value="201-300">Блок 3: 201–300</option>
+                <option value="301-400">Блок 4: 301–400</option>
+                <option value="401-500">Блок 5: 401–500</option>
+                <option value="custom">Свой диапазон (от № до №)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Тема</label>
+              <select id="homeTopic" class="select"></select>
+            </div>
+            <div class="field">
+              <label>Количество вопросов</label>
+              <select id="homeCount" class="select">
+                <option value="10">10 вопросов</option>
+                <option value="25" selected>25 вопросов</option>
+                <option value="50">50 вопросов</option>
+                <option value="100">100 вопросов</option>
+                <option value="9999">Все выбранные</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customRangeRow" class="form-grid hidden">
+            <div class="field">
+              <label>От № (мин. 1)</label>
+              <input id="rangeFrom" class="input" type="number" min="1" max="500" value="1">
+            </div>
+            <div class="field">
+              <label>До № (макс. 500)</label>
+              <input id="rangeTo" class="input" type="number" min="1" max="500" value="50">
+            </div>
+          </div>
+        </div>
+
+        <!-- Фильтры Экзамена -->
+        <div id="examOpts" class="form-grid hidden">
+          <div class="field">
+            <label>Количество вопросов в экзамене</label>
+            <select id="examCount" class="select">
+              <option value="20">20 вопросов</option>
+              <option value="30" selected>30 вопросов</option>
+              <option value="50">50 вопросов</option>
+              <option value="100">100 вопросов</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Таймер экзамена</label>
+            <select id="examMinutes" class="select">
+              <option value="15">15 минут</option>
+              <option value="20" selected>20 минут</option>
+              <option value="30">30 минут</option>
+              <option value="45">45 минут</option>
+              <option value="60">60 минут</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="check-label"><input type="checkbox" id="optShuffle" checked> Перемешать порядок вопросов</label>
+          <label class="check-label"><input type="checkbox" id="optAutoSpeak"> Авто-озвучка вопроса</label>
+        </div>
+
+        <button class="btn-primary" onclick="startQuiz()">🚀 Начать тест</button>
+      </div>
+    </section>
+
+    <!-- 2. ТРЕНАЖЁР -->
+    <section id="view-quiz" class="view">
+      <div id="quizEmpty" class="card" style="text-align:center; padding:40px 20px;">
+        <div style="font-size:48px; margin-bottom:10px;">🎯</div>
+        <h2 style="font-size:19px; font-weight:800; margin-bottom:6px;">Тест ещё не запущен</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Выберите режим на главной странице или нажмите на любой номер в «Карте 500».</p>
+        <button class="btn-primary" style="max-width:220px;" onclick="switchTab('home')">На главную</button>
+      </div>
+
+      <div id="quizActive" class="hidden">
+        <div class="card" style="padding:14px 16px;">
+          <div class="quiz-top">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge" id="qModeBadge">Тренировка</span>
+              <span style="color:var(--muted)" id="qCounter">1 / 25</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="qTimer" class="badge hidden" style="background:var(--err-soft); color:var(--err); font-family:monospace;">20:00</span>
+              <button onclick="finishEarly()" style="color:var(--muted); font-weight:700; font-size:12px;">✕ Завершить</button>
+            </div>
+          </div>
+          <div class="progress-track"><div id="qProgBar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="q-meta">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="badge" style="background:var(--subtle); color:var(--muted);" id="qNumBadge">#1</span>
+              <span class="badge" id="qTopicBadge">Present Simple</span>
+              <span class="badge badge-srs hidden" id="qSrsBadge">SRS 0/2</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="pill-btn" onclick="speakCurrent(false)" title="Озвучить (S)">🔊</button>
+              <button class="pill-btn" id="btn5050" onclick="use5050()" title="Убрать 2 неверных варианта (H)">50/50</button>
+              <button class="pill-btn" id="btnFav" onclick="toggleCurrentFav()" title="Избранное (F)">☆</button>
+            </div>
+          </div>
+
+          <div class="q-text" id="qText"></div>
+          <div class="options-grid" id="optionsGrid"></div>
+
+          <div id="expBox" class="exp-box hidden">
+            <div class="exp-head">
+              <span id="expTitle"></span>
+              <button onclick="speakCurrent(true)" style="font-size:11px; font-weight:800; text-decoration:underline;">🔊 Вся фраза</button>
+            </div>
+            <div id="expText"></div>
+          </div>
+
+          <div class="quiz-footer">
+            <span class="kbd-hint">Клавиши: 1–5 ответ • Enter/Space далее • S озвучка • F избр. • H 50/50</span>
+            <button id="btnNext" class="btn-primary hidden" style="width:auto; min-width:160px; padding:12px 24px;" onclick="nextQuestion()">Дальше →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizResult" class="hidden">
+        <div class="card result-box">
+          <div class="result-emoji" id="resEmoji">🏆</div>
+          <h2 id="resTitle" style="font-size:24px; font-weight:900;">Отлично!</h2>
+          <p id="resSub" style="font-size:13px; color:var(--muted); margin-top:4px;"></p>
+          <div id="resGrade" class="grade-pill hidden"></div>
+
+          <div class="res-metrics">
+            <div class="res-metric"><div class="n" style="color:var(--ok)" id="resOk">0</div><div class="l">Верно</div></div>
+            <div class="res-metric"><div class="n" style="color:var(--err)" id="resErr">0</div><div class="l">Ошибки</div></div>
+            <div class="res-metric"><div class="n" style="color:var(--primary)" id="resPct">0%</div><div class="l">Точность</div></div>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="btn-primary" style="width:auto; padding:12px 22px;" onclick="startQuiz()">🔄 Пройти ещё раз</button>
+            <button class="btn-secondary" onclick="switchTab('home')">🏠 На главную</button>
+          </div>
+        </div>
+
+        <div id="resReviewCard" class="card hidden">
+          <div class="section-title" id="resReviewTitle">Разбор ошибок</div>
+          <div id="resReviewList" class="bank-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. КАРТА 500 + ШПАРГАЛКА -->
+    <section id="view-map" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:900;">🗺️ Карта всех 500 вопросов</h2>
+            <p style="font-size:11px; color:var(--muted);">Клик по любому номеру сразу открывает тренировку с этого вопроса</p>
+          </div>
+          <div style="display:flex; gap:10px; font-size:11px; font-weight:700; flex-wrap:wrap;">
+            <span>⬜ Новые</span>
+            <span style="color:var(--ok)">🟩 Верно</span>
+            <span style="color:var(--err)">🟥 Ошибка</span>
+            <span style="color:var(--warn)">🟨 Избранное</span>
+          </div>
+        </div>
+        <div class="map-grid" id="mapGrid"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="font-size:16px; font-weight:900;">🔎 Поиск и Режим шпаргалки</h3>
+          <label class="check-label" style="background:var(--warn-soft); color:var(--warn); padding:6px 12px; border-radius:10px; font-size:12px; font-weight:800;">
+            <input type="checkbox" id="cheatToggle" onchange="renderBankList()"> Режим шпаргалки (показать ответы)
+          </label>
+        </div>
+        <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+          <input id="bankSearch" class="input" type="text" placeholder="Поиск по вопросу, ответу или №..." oninput="renderBankList()">
+          <select id="bankStatus" class="select" onchange="renderBankList()">
+            <option value="all">Все статусы</option>
+            <option value="unanswered">Не пройдено</option>
+            <option value="solved">Решено верно</option>
+            <option value="mistakes">В ошибках (SRS)</option>
+            <option value="favorites">Избранное ★</option>
+          </select>
+          <select id="bankTopic" class="select" onchange="renderBankList()"></select>
+        </div>
+        <div class="bank-list" id="bankList"></div>
+      </div>
+    </section>
+
+    <!-- 4. 3D-КАРТОЧКИ -->
+    <section id="view-cards" class="view">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:18px; font-weight:900;">🗂️ 3D-Карточки</h2>
+          <p style="font-size:12px; color:var(--muted);">Нажмите на карточку, чтобы увидеть ответ и правило</p>
+        </div>
+        <select id="fcSource" class="select" style="width:auto; min-width:210px;" onchange="initFlashcards()">
+          <option value="all">Все вопросы (1–500)</option>
+          <option value="1-100">Блок 1: 1–100</option>
+          <option value="101-200">Блок 2: 101–200</option>
+          <option value="201-300">Блок 3: 201–300</option>
+          <option value="301-400">Блок 4: 301–400</option>
+          <option value="401-500">Блок 5: 401–500</option>
+          <option value="mistakes">Только ошибки (SRS)</option>
+          <option value="favorites">Только избранное ★</option>
+        </select>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted);">
+        <span id="fcCounter">1 / 500</span>
+        <span style="color:var(--ok)" id="fcKnownCount">Знаю: 0</span>
+      </div>
+
+      <div class="fc-wrap" onclick="flipCard()">
+        <div class="fc-inner" id="fcInner">
+          <div class="fc-face">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge" id="fcTopic">Тема</span>
+              <button class="pill-btn" onclick="event.stopPropagation(); speakFC(false)">🔊</button>
+            </div>
+            <div class="fc-center"><div class="fc-q" id="fcFront"></div></div>
+            <div style="text-align:center; font-size:11px; color:var(--muted); font-weight:600;">👆 Нажмите, чтобы перевернуть</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge" style="background:var(--ok-soft); color:var(--ok);">Правильный ответ</span>
+              <button class="pill-btn" onclick="event.stopPropagation(); speakFC(true)">🔊</button>
+            </div>
+            <div class="fc-center">
+              <div class="fc-ans" id="fcBackAns"></div>
+              <div class="fc-exp" id="fcBackExp"></div>
+            </div>
+            <div style="text-align:center; font-size:11px; color:var(--muted); font-weight:600;">Оцените знание карточки ниже</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-actions">
+        <button class="btn-danger" style="padding:14px; font-size:14px;" onclick="rateFC(false)">🔁 Повторить</button>
+        <button class="btn-primary" style="background:var(--ok); padding:14px; font-size:14px;" onclick="rateFC(true)">✅ Знаю</button>
+      </div>
+    </section>
+
+    <!-- 5. ТЕОРИЯ A2 -->
+    <section id="view-theory" class="view">
+      <div class="card">
+        <h2 style="font-size:19px; font-weight:900;">📚 Справочник теории A2</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:2px;">Нажмите на любой раздел, чтобы раскрыть правила и примеры.</p>
+      </div>
+      <div id="theoryAccordion"></div>
+    </section>
+
+    <!-- 6. СТАТИСТИКА И ИМПОРТ -->
+    <section id="view-stats" class="view">
+      <div class="card">
+        <div class="section-title">Прогресс по грамматическим темам</div>
+        <div id="topicStatsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">История попыток экзамена</div>
+        <div id="examHistoryList" class="bank-list" style="max-height:240px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📥 Импорт дополнительных вопросов (&lt;question&gt; / &lt;variant&gt;)</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Вставьте текст или загрузите .txt файл. Первый &lt;variant&gt; считается правильным ответом.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <label class="btn-secondary" style="cursor:pointer;">
+            📄 Загрузить .TXT
+            <input type="file" accept=".txt" onchange="importTxtFile(event)" class="hidden">
+          </label>
+          <button class="btn-primary" style="width:auto; padding:10px 16px; font-size:13px;" onclick="importFromTextarea()">Добавить из поля ниже</button>
+        </div>
+        <textarea id="importArea" class="textarea" rows="4" placeholder="<question> My cousin ___ (sing) in a band.&#10;<variant> sings&#10;<variant> sing&#10;<variant> sung"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💾 Управление прогрессом</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="exportJSON()">💾 Экспорт прогресса (JSON)</button>
+          <label class="btn-secondary" style="cursor:pointer;">
+            📂 Импорт прогресса
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+          </label>
+          <button class="btn-danger" onclick="askReset()">🗑️ Сбросить статистику</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM MOBILE NAV -->
+  <nav class="nav-mobile">
+    <button class="nav-mob-btn" data-nav="home" onclick="switchTab('home')"><span>🏠</span><span>Главная</span></button>
+    <button class="nav-mob-btn" data-nav="quiz" onclick="switchTab('quiz')"><span>🎯</span><span>Тест</span></button>
+    <button class="nav-mob-btn" data-nav="map" onclick="switchTab('map')"><span>🗺️</span><span>500</span></button>
+    <button class="nav-mob-btn" data-nav="cards" onclick="switchTab('cards')"><span>🗂️</span><span>Карты</span></button>
+    <button class="nav-mob-btn" data-nav="theory" onclick="switchTab('theory')"><span>📚</span><span>Теория</span></button>
+    <button class="nav-mob-btn" data-nav="stats" onclick="switchTab('stats')"><span>📊</span><span>Итоги</span></button>
+  </nav>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="font-size:17px; font-weight:900; margin-bottom:8px;">Подтверждение</h3>
+      <p id="modalDesc" style="font-size:13px; color:var(--muted); margin-bottom:18px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+        <button class="btn-danger" id="modalOk">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ВСЕ 500 ВОПРОСОВ (БЕЗ СОКРАЩЕНИЙ) ====================
+    const RAW_500 = `My cousin ___ (sing) in an R&B band.|sings|is singing|sing|singings|sung
+'Are they American?' 'Yes, they ___ (be).'|are|be|is|do|does
+___ you ___ (like) pop music?|do / like|is / like|- / -|does / likes|are / liking
+I ___ (like) cooking.|like|likes|does like|does/likes|am/liking
+He ___ (not be) English. He's Scottish.|is not|is|-|does not|not is
+How often ___ you ___ (visit) your grandparents?|do / visit|is / visit|- / visit|is / visiting|- / visiting
+What ___ (be) your friend's name?|is|-|do|does|are
+Please ___ (slow) down!|slow|do|does|doesn't|are
+The letters ___ (not be) on the table.|aren't|-|are|doesn't|they
+'What ___ Sophie ___ (do)?' 'She's a doctor.'|does / do|is / doing|are / -|is / -|they
+He always ___ (read) the newspaper on Saturdays.|reads|is reading|readings|is reads|read
+Why ___ you ___ (wear) sunglasses? It isn't sunny.|are / wearing|doesn't / wear|do / wear|- / wear|is / wearing
+I can speak Japanese, but I ___ write it very well.|cannot|can|must|do|not
+This ___ Peter. He's from England.|is|are|am|do|-
+___ you help me, please? I don't understand this question.|can|cannot|must|do|not
+I go to a drawing class ___ Wednesdays.|on|at|in|after|for
+My grandparents always come to our house ___ Christmas.|at|on|in|after|for
+- Hi, Sam. What are you doing? - I'm ___ for my sister, she's half an hour late!|waiting|looking|watching|talking|listening
+The students ___ in the classroom. They're having an English lesson.|are|is|am|do|-
+Our English lesson starts ___ nine o'clock.|at|on|in|after|for
+What sports do you do ___ winter?|in|at|on|after|for
+John likes Anna, but she doesn't like ___.|him|her|it|he|she
+- Where are you? - I am ___ home.|at|in|on|after|for
+He's my nephew. ___ name is Robert.|his|her|it|he|she
+That's Harry's wife, Stephanie. Do you know ___?|her|his|it|he|she
+___ iPod is this? I think it's Amy's.|whose|whom|who|what|why
+I'm a good student. ___ late for classes.|I'm never|I never am|I never|I not|I'm not never
+___ in that restaurant. The food's very bad.|don't eat|no eat|not eat|eat don't|eat not
+Her sister is ___ lawyer.|a|an|no article|the|this
+Ken is ___ brother.|Sophie's|Sophies'|Sophie|Sophies|Sophies's
+I like ___ black shoes here.|these|those|this|that|his
+It often ___ a lot in April.|rains|is raining|rain|raining|to raining
+Do ___ in a bank?|you work|work you|you working|working you|you works
+___ drive a car?|Can she|Does she can|She can|Do she can|Is can she
+Mike has a ___.|pretty girlfriend|girlfriend pretty|girlfriends pretty|pretty girlfriends|prettie girlfriends
+Are they ___ in London at the moment?|living|live|lives|lived|to live
+___ you ___ (like) classical music?|do / like|are / liking|do / liking|are / like|does / like
+'Are they French?' 'Yes, they ___ (be).'|are|am|do|aren't|does
+Where ___ your brother ___ (work) at the moment?|is / working|does / working|does / work|- / working|is / workings
+She ___ (not teach) Spanish. She teaches French.|doesn't / teach|does / teach|isn't / teaching|is / teaches|not / teaches
+He hardly ever ___ (go) to the dentist.|goes|going|goings|go|went
+What ___ (be) your brother's name?|is|-|do|does|are
+I ___ (not like) swimming in the sea.|don't / like|is / like|- / -|does / likes|am / liking
+'What ___ Anna ___ (do)?' 'She's a nurse.'|does / do|is / doing|are / -|is / -|they
+He ___ (not be) Scottish. He's Irish.|is not|is|-|does not|not is
+How often ___ you ___ (visit) your cousins?|do / visit|is / visit|- / visit|is / visiting|- / visiting
+The books ___ (not be) on the table.|aren't|-|are|doesn't|they
+My brother ___ (sing) in a rock group.|sings|is singing|sing|singings|sung
+This ___ Lucia. She comes from Italy.|is|are|am|do|-
+Anna likes Ben very much, but she doesn't love ___.|him|her|it|he|she
+Our French lesson starts ___ nine o'clock.|at|on|in|after|for
+I can speak Russian, but I ___ write it very well.|cannot|can|must|do|not
+That's Mike's wife, Jane. Do you know ___?|her|his|it|he|she
+What sports do you do ___ summer?|in|at|on|after|for
+The stamps ___ in my bag.|are|be|is|do|does
+I don't like ___ to bed late on weekdays.|going|go|to goes|to going|went
+- Where's Emily? - She's ___ a shower.|in|at|on|after|for
+A: ___ headphones are these? B: I think they're Max's.|Whose|Who|Which|What|Where
+My cousins always come to our house ___ Christmas.|at|on|in|after|for
+He's our new English teacher. ___ name is David.|his|her|it|he|she
+We go out to a restaurant ___ Sundays.|on|at|in|after|for
+- Hi, Louis. What are you doing? - I'm ___ for my brother. He's late.|waiting|looking|watching|talking|listening
+Find the antonym: beautiful|ugly|dear|handsome|nice|angry
+Find the antonym: difficult|easy|dear|handsome|lazy|angry
+Find the antonym: safe|dangerous|dear|handsome|nice|angry
+Find the antonym: turn on|turn off|switch|run|stand up|sit down
+Find the antonym: start|stop|begin|run|stand up|sit down
+Find the antonym: dirty|clean|dear|free|beautiful|angry
+Find the antonym: get up|go to bed|wake up|run|stand up|sit down
+Find the antonym: strong|weak|terrible|ugly|ill|angry
+Find the antonym: cheap|expensive|dear|free|beautiful|angry
+Find the antonym: always|never|usually|seldom|every day|sometimes
+She can't s___ Italian very well.|speak|skate|sell|smell|stand
+My sister's a lawyer. She works in an o___.|office|ocean|opportunity|optic's|other
+Mark's son loves planes. He wants to be a p___.|pilot|plumber|porter|puppy|parent
+My brother and I are tall, but our mother is s___.|short|small|student|silly|some
+They always h___ breakfast before they go to work.|have|help|hip|hop|hope
+I usually w___ up very late on Sunday morning.|wake|wave|worry|wipe|win
+We want to g___ married in May.|get|go|give|glimpse|get down
+How often do you c___ your emails?|check|clean|can|cover|carry
+I often r___ a newspaper every day.|read|reed|red|ride|rid
+Do your grandparents ___ in a house or a flat?|live|like|love|listen|lower
+I can't ___ the housework now because I'm very tired.|do|have|make|making|doing
+We usually go ___ at 6.00.|home|to home|at home|in home|for home
+My brother likes ___ to heavy metal.|listening|hearing|having|making|buying
+Fiona ___ a lot of exercise. She cycles to work every day.|does|practises|makes|has|trains
+My mum works in a hospital. She's a ___.|nurse|housewife|journalist|lawyer|manager
+We often ___ shopping on Saturdays.|go|do|get|make|buy
+He'd like to be a ___. He loves playing the guitar.|musician|music|painter|lawyer|manager
+Susan's in the kitchen. She's ___ the dinner.|making|taking|make|have|has
+What do they usually do ___ the weekend?|at|to|by|on|with
+Our TV doesn't ___.|work|speak|go|have|has
+The food isn't Chinese, ___'s Japanese.|it|its|she|he|they
+'Are they from Asia?' 'No, they ___.'|aren't|are|is|isn't|don't
+___ he a student?|Is|Are|Am|Were|Have
+'Are ___ in our class?' 'No, I'm not.'|you|he|your|I|she
+'Is Maria Spanish?' 'Yes, ___ is.'|she|he|they|you|their
+We ___ Scottish. We're Irish.|aren't|am|was|is|are
+We're students. ___ teacher is American.|Our|Their|Your|my|his
+Marjorie, please close ___ book.|your|you're|you|she|its
+It's a hotel. ___ name is The London Hotel.|Its|His|Her|Their|Our
+They're teachers. ___ names are Paul and Jenny.|Their|His|Her|my|our
+Franco's Italian, but ___ mother is Scottish.|his|her|she|he|its
+I'm Japanese. ___ family is from Tokyo.|My|Your|Their|His|Her
+I'm thirsty. ___ stop at the café.|Let's|Don't|We|Not stop|Non stop
+___ my pizza!|Don't eat|No eating|Eat not|Not to eat|No eat
+Please ___ your car here.|don't park|no park|not to park|doesn't park|not park
+___ quiet, children!|Be|You|Are|Do|They
+___ turn the radio on.|Let's|Let|Let us to|Not|Do
+___ to me.|Listen|You are listen|Listen you|Listen me|me listen
+Choose the correct variant:|This is our new car.|This is our car new|Our new car this is|is our car this new|This our car new is
+We ___ (not) have a car.|don't|doesn't|aren't|isn't|am not
+The restaurant ___ (close) at 10 p.m.|closes|isn't close|don't|doesn't|are closed
+How much ___ this sweater cost?|does|is|do|are|am
+What ___ the children wear at your school?|do|don't|doesn't|does|are
+I ___ (not) speak German and English.|don't|am not|aren't|doesn't|let's
+Tony ___ (study) at the university.|studies|study|don't study|isn't study|is study
+It ___ (not) rain a lot in Ireland.|doesn't|don't|aren't|isn't|hasn't
+___ your sister work at school?|Does|Do|Have|Is|Has
+you / live / do / Where?|Where do you live?|you live do Where|Do you live where|You live where|Where you live
+they / uniforms / do / wear?|Do they wear uniforms?|They wear uniforms|Wear uniforms they|They were uniforms|Were they uniforms
+My brother ___ French.|studies|studys|study|studying|has study
+Does Jane live with her mother?|Yes, she does|Yes, she is|Yes she has|Yes, she lives|Yes she did
+___ speak Spanish in class?|Does your teacher|Your teacher does|Do your teacher|Is your teacher|Was your teacher
+When ___ have lunch? - At about 1.00.|do you|you|are you|is you|were you
+The class ___ at 6:00.|finishes|finish|finishs|finishing|have finished
+I live in London, but my sister ___ in New York.|lives|she|live|lived|not live
+This chair ___ comfortable.|isn't|doesn't|not|no|don't
+He ___ work. He's a student.|doesn't|don't|do|didn't|isn't
+___ do you go to the university?|How|How many|What|How much|Which
+___ lessons do you have every day?|How many|Whom|Who|Why|How
+___ of books do you like?|What kind|What|Which|Why|Who
+___'s your favourite football player?|Who|When|What|Why|Which
+___ do you go shopping? At the weekend.|When|Whom|What|Which|Whose
+___ do you like this shop? It's a nice place with a friendly personnel!|Why|Where|Which|What|Who
+___ kind of music do you prefer, classical or pop?|What|How|Why|When|Which
+___ do you go out on Sunday?|Where|How many|How much|What|Which
+___ to the radio!|listen|hear|do|watch|see
+My grandmother's son is my ___.|father|nephew|brother|cousin|aunt
+My mother goes to work ___.|every day|usually|never|often|always
+My father's brother is my ___.|uncle|cousin|aunt|brother|brother-in-law
+My sister is ___ work.|at|on|after|in|about
+My son and daughter are my ___.|children|childs|cousins|pupils|niece
+My grandfather and grandmother are my ___.|grandparents|grandchildren|grandfathers|great-grandparents|grannies
+My sister ___ clever.|is|be|am|were|to be
+I never ___ breakfast in the morning.|have|take|do|has|does
+___ your homework before you go to bed.|Do|Have|Make|Done|Live
+When the class finishes I ___ home.|go|leave|make|live|take
+My parents never ___ TV.|watch|start|do|hear|listen
+I get up early ___ day.|every|all|once|whole|any
+Who's that boy?|Helen's brother|The brother of Helen's|Helens brother|Brother of Helen|Helen brother
+Is that ___?|your parents' car|your parent car|the car of your parents's|car parents|mother and father car
+Whose shoes are these?|They're Henry's|They're Henry|They're from Henry|Henrys's they are|They are Henrys
+___ laptop is this? It's Daniela's.|Whose|Who's|Who|Which|Whose's
+Many ___ (family) in London live in flats.|families|familys|familyes|family'|familys'
+There were a lot of ___ (lady) and ___ (gentleman) at the theatre yesterday.|ladies / gentlemen|ladys / gentlemen|ladies / gentleman|lady / gentlemens|ladis / gentlemans
+I need some ___ (match) to light the fire.|matches|matchs|matcheses|match|matchs'
+These ___ (story) are very interesting.|stories|storys|storyes|storyeses|storis
+The baby got two new ___ (tooth).|teeth|tooths|tooth|toothes|teeths
+The brown and yellow ___ (leaf) have fallen on the ground.|leaves|leafs|leafes|leaf|leafeses
+Plural of "A baby":|babies|babys|babes|babis|babyses
+These ___ (box) are made of wood.|boxes|box|boxen|boxeses|boxs
+There was a great choice of ___ (piano) in the shop.|pianos|pianoes|pianoses|piano|pianos's
+Would you like ___ orange?|an|-|a|them|those
+She is ___ Indian, but her husband is ___ European.|an, a|-, -|a, an|the, the|a, the
+Take ___ chair and make yourself at ___ home; I'll be back in ___ minute and we'll have ___ chat.|a, -, a, a|the, the, a, the|a, the, -, -|-, -, the, the|an, -, the, a
+___ supper is ___ last meal of ___ day.|-, the, the|the, -, -|a, a, -|the, -, an|-, a, -
+Everybody knows that ___ Sun rises in ___ East.|the / the|- / the|- / an|a / the|a / an
+I like ___ lot of ___ milk in my tea, and ___ few lumps of ___ sugar.|a, -, a, -|-, -, a, a|the, -, the, the|-, the, -, the|a, a, -, -
+There are many small islands in ___ Pacific ocean.|the|a|an|any|-
+One law is for ___ rich and another is for ___ poor.|the, the|a, the|a, a|the, a|-, -
+Which is longer: ___ Volga or ___ Danube?|the, the|a, a|a, the|the, -|an, an
+"This is my ___ book, do you have ___ book?" "I have no ___ book."|- / a / -|a / the / -|- / the / -|- / - / -|a / a / -
+My ___ father is ___ engineer.|- / 
